@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英文週記小幫手</title>
+<style>
+:root{--ink:#272542;--muted:#57516d;--violet:#533bb0;--line:#e1d9f2;--pale:#f1ecff;--error:#963918;--mint:#d6f6e7;--paper:#fffcf7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background-color:#eee8ff;background-image:radial-gradient(#d8ccf4 1px,transparent 1px);background-size:17px 17px;color:var(--ink);font:16px/1.6 system-ui,"PingFang TC",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #6c4fc1;outline-offset:4px}
+.wrap{max-width:1032px;margin:auto;padding:20px 25px 48px}
+.top{display:flex;align-items:center;gap:9px;margin-bottom:13px;color:#3e3169;font-weight:800;font-size:.94rem;letter-spacing:.015em}
+.mark{display:grid;place-items:center;width:29px;height:29px;background:#4a3493;color:white;border-radius:8px;font:italic bold 19px Georgia,serif;transform:rotate(-6deg)}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:213px;display:flex;flex-direction:column;justify-content:center;border-radius:24px;padding:26px 35px;color:#fff;background:#332363;box-shadow:0 6px 0 #27194e}
+.hero::before{content:"";position:absolute;z-index:-1;width:260px;height:280px;right:-35px;top:-50px;background:#7554ce;transform:rotate(-23deg);border-radius:33px}
+.hero::after{content:"";position:absolute;z-index:-1;width:205px;height:218px;right:15px;top:-8px;border:1px dashed #c8b7ff;border-radius:24px;transform:rotate(-23deg)}
+.hero h1{margin:0;font-size:clamp(2.05rem,6vw,3.65rem);line-height:1.12;letter-spacing:-.06em}
+.hero p{margin:12px 0 0;color:#f6ebff;font-size:1.04rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:22px 0 19px}
+.choice{position:relative;text-align:left;min-width:0;border:1px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);padding:19px;box-shadow:0 4px 0 var(--edge)}
+.choice[data-mode="manual"]{--card:#fff2d9;--edge:#ddbd7d;--accent:#79511d}
+.choice[data-mode="guided"]{--card:var(--mint);--edge:#9acbb9;--accent:#245d48}
+.choice:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--edge)}
+.choice[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-3px}
+.choice-copy,.choice strong,.choice small{display:block}.choice strong{font-size:clamp(1.2rem,3.2vw,1.55rem);line-height:1.28}.choice small{font-size:.91rem;color:#4e475e;margin-top:5px}
+.preview{display:flex;align-items:center;flex-wrap:wrap;min-height:36px;gap:7px;padding:4px 0;margin-top:9px;color:var(--accent)}
+.sentence-preview{font:italic 1.27rem Georgia,serif;border-bottom:1px solid #d8b87d;width:fit-content;padding-right:14px}
+.word-preview span{background:#f5fff9;border:1px solid #aacdbf;border-radius:6px;padding:2px 8px;font:600 .87rem ui-monospace,monospace}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 8px 26px #35245514}
+.section-title{font-size:1.5rem;line-height:1.3;margin:0 0 13px}.manual-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:17px}
+
+.outline{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start;counter-reset:journal-part}
+.outline li{position:relative;counter-increment:journal-part;padding:9px 10px 9px 44px;border-radius:9px;background:#fff0d3;color:#48331d}
+.outline li::before{content:counter(journal-part);position:absolute;left:10px;top:10px;border-radius:6px;background:#774d20;color:white;font-weight:750;font-size:.86rem;width:24px;text-align:center}
+.outline h3{margin:0;font-size:1rem}.outline p{margin:1px 0 6px;font-size:.89rem}
+.starter{display:block;width:100%;margin-top:4px;padding:5px 7px;border:1px solid #d8b77d;border-radius:7px;background:#fffaf0;text-align:left;color:#51381b;font-family:ui-monospace,monospace;font-size:.91rem;line-height:1.35;overflow-wrap:anywhere}
+.starter:hover{background:#ffe6b8}
+.manual-grid .journal{min-height:220px}
+.keyword-support{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;margin:0 0 13px}
+.keyword-support details{border:1px solid #b5d9c9;border-radius:9px;background:#e7f7ef;padding:7px 9px;color:#285241}
+.keyword-support summary{cursor:pointer;font-size:.9rem;font-weight:750}
+.word-bank{margin:5px 0 0;padding:0;list-style:none;font-size:.88rem;display:grid;gap:4px}
+.word-bank span{display:inline;font-weight:750}
+@media(max-width:500px){.keyword-support{grid-template-columns:1fr}}
+
+.label{display:block;margin:0 0 5px;font-weight:750}.direction{color:var(--muted);margin:0 0 11px}.actions,.help,.topics{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:11px 0 0}
+.chip,.ghost,.primary{padding:7px 12px;border-radius:8px;font-size:.91rem;font-weight:750}.chip,.ghost{background:white;color:#482d8e;border:1px solid #d4c6ec}.chip:hover,.ghost:hover{background:var(--pale)}
+.primary{background:#4e359e;color:white;border:1px solid #4e359e;padding:9px 15px}.primary:hover{background:#3d267f}button:disabled{opacity:.45;cursor:default}
+.note{color:var(--muted);font-size:.91rem;margin:7px 0 0}.note:empty{margin:0}.note.error{color:var(--error)}.tip{padding:9px 11px;background:var(--pale);border-radius:8px}
+textarea{display:block;width:100%;min-height:104px;padding:10px 12px;border:1px solid #b9acd3;border-radius:10px;resize:vertical;color:var(--ink);background:#fff}textarea[aria-invalid="true"]{border-color:var(--error)}textarea::placeholder{color:#665c77}
+.journal{min-height:153px;line-height:28px;background:repeating-linear-gradient(#fff 0 27px,#e9e0f4 27px 28px);background-position:0 10px}
+.result{margin-top:14px;padding:13px;border-radius:11px;background:#e7f7ef}.fallback{margin-top:8px}.count{margin-left:auto;color:var(--muted);font-size:.9rem}
+.keyword-progress{margin-left:auto;display:flex;align-items:center;gap:7px;color:#4f425f;font-size:.9rem;font-weight:700}
+.checks{display:flex;gap:3px}.checks i{width:11px;height:11px;background:#f0e9fa;border:1px solid #9e8ab7;border-radius:50%}.checks i.done{background:#3a8264;border-color:#3a8264}
+@media(max-width:660px){.wrap{padding:14px 14px 36px}.hero{min-height:154px;padding:19px}.hero::before{right:-146px}.hero::after{right:-121px}.choices{gap:8px;margin-top:16px}.choice{padding:12px 9px}.choice strong{font-size:1.1rem}.choice small{font-size:.83rem}.preview{margin-top:6px}.sentence-preview{font-size:1.05rem}.word-preview span{font-size:.76rem;padding-inline:5px}.panel{padding:14px}.manual-grid{grid-template-columns:1fr}}
+@media(max-width:355px){.choices{grid-template-columns:1fr}.hero::before,.hero::after{display:none}}
+@media(prefers-reduced-motion:reduce){.choice:hover{transform:none}}
+.song-fields{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:14px}
+.song-fields input{width:100%;padding:8px 11px;border:1px solid #b9acd3;border-radius:9px;color:var(--ink)}
+.song-fields input[aria-invalid="true"]{border-color:var(--error)}.result .journal{min-height:240px}
+.count.good{color:#245d48;font-weight:750}.manual-grid .outline p{margin-bottom:3px}
+@media(max-width:500px){.song-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><span class="mark" aria-hidden="true">J</span><span lang="en">Weekly Journal</span></header>
+<section class="hero"><h1>英文週記小幫手</h1><p>這週，分享一首你想推薦的歌。目標 <strong>100–150 個英文單字</strong>。</p></section>
+<div class="choices" role="group" aria-label="選擇寫法">
+<button type="button" class="choice" data-mode="manual" aria-controls="manual" aria-pressed="false"><span class="choice-copy"><strong>我能試著自己寫</strong><small>跟著提示，從介紹寫到推薦。</small></span><span class="preview sentence-preview" lang="en" aria-hidden="true">I want to share ____.</span></button>
+<button type="button" class="choice" data-mode="guided" aria-controls="guided" aria-pressed="false"><span class="choice-copy"><strong>我只能提供關鍵字</strong><small>想兩個英文詞，生成一篇 100–150 字的週記。</small></span><span class="preview word-preview" lang="en" aria-hidden="true"><span>catchy</span><span>relaxed</span></span></button>
+</div>
+<section class="panel" id="manual" hidden>
+<h2 class="section-title" tabindex="-1">把這首歌介紹給同學</h2>
+<p class="direction" id="manualHint">每段先寫一句，再用下面的句型補細節。點句型可以放進草稿，目標是 100–150 個英文單字。</p>
+<div class="manual-grid">
+<ol class="outline">
+<li><h3>介紹歌名和歌手</h3><p>你選了哪一首歌？是誰唱的？</p>
+<button type="button" class="starter" lang="en" data-starter="I want to share a song called ____.">I want to share a song called ____.</button>
+<button type="button" class="starter" lang="en" data-starter="It is by ____.">It is by ____.</button></li>
+<li><h3>說說你喜歡哪裡</h3><p>是節奏、副歌，還是歌詞？挑一個細節。</p>
+<button type="button" class="starter" lang="en" data-starter="My favorite part is ____ because ____.">My favorite part is ____ because ____.</button>
+<button type="button" class="starter" lang="en" data-starter="I like the way ____.">I like the way ____.</button></li>
+<li><h3>寫你的感受</h3><p>你通常什麼時候聽？聽了有什麼感覺？</p>
+<button type="button" class="starter" lang="en" data-starter="I listen to it when ____.">I listen to it when ____.</button>
+<button type="button" class="starter" lang="en" data-starter="This song makes me feel ____.">This song makes me feel ____.</button></li>
+<li><h3>把歌推薦給一個人</h3><p>誰可能會喜歡？為什麼？</p>
+<button type="button" class="starter" lang="en" data-starter="If you like ____, you might enjoy this song.">If you like ____, you might enjoy this song.</button>
+<button type="button" class="starter" lang="en" data-starter="I would share it with ____ because ____.">I would share it with ____ because ____.</button></li>
+</ol>
+<div><label class="label" for="draft">我的英文週記</label>
+<textarea class="journal" id="draft" lang="en" maxlength="8000" spellcheck="true" aria-describedby="manualHint"></textarea>
+<div class="actions"><button class="ghost" type="button" data-copy="draft">複製週記</button><span class="count" id="draftCount"></span></div>
+<p class="note" id="draftStatus" role="status"></p></div>
+</div>
+</section>
+<section class="panel" id="guided" hidden>
+<h2 class="section-title" tabindex="-1">我想分享這首歌</h2>
+<form id="generateForm" novalidate>
+<div class="song-fields">
+<div><label class="label" for="songTitle">歌名（必填）</label><input type="text" id="songTitle" required maxlength="100" aria-describedby="generationStatus"></div>
+<div><label class="label" for="artist">歌手或團名（選填）</label><input type="text" id="artist" maxlength="80"></div>
+</div>
+<p class="direction" id="keywordHint">在下面同一格輸入至少兩個不同的英文關鍵字。想從「喜歡哪裡」、「有什麼感覺」、「什麼時候聽」選兩個也可以。</p>
+<div class="keyword-support" aria-label="關鍵字提示">
+<details><summary>我喜歡哪裡？</summary><ul class="word-bank">
+<li><span lang="en">beat</span> 節拍</li><li><span lang="en">chorus</span> 副歌</li><li><span lang="en">lyrics</span> 歌詞</li><li><span lang="en">catchy</span> 朗朗上口</li>
+</ul></details>
+<details><summary>聽了有什麼感覺？</summary><ul class="word-bank">
+<li><span lang="en">relaxed</span> 放鬆</li><li><span lang="en">happy</span> 開心</li><li><span lang="en">excited</span> 興奮</li><li><span lang="en">sad</span> 難過</li>
+</ul></details>
+<details><summary>我什麼時候聽？</summary><ul class="word-bank">
+<li><span lang="en">after school</span> 放學後</li><li><span lang="en">on the bus</span> 在公車上</li><li><span lang="en">before bed</span> 睡前</li><li><span lang="en">when I study</span> 讀書時</li>
+</ul></details>
+</div>
+<label class="label" for="idea">我的關鍵字</label>
+<textarea id="idea" maxlength="424" aria-describedby="keywordHint generationStatus" placeholder="例：catchy、relaxed、放學後聽"></textarea>
+<div class="actions"><button class="primary" type="submit">生成英文週記</button><span class="keyword-progress"><span class="checks" aria-hidden="true"><i id="keywordCheckOne"></i><i id="keywordCheckTwo"></i></span><span id="keywordCount">英文關鍵字 0 / 2</span></span></div>
+<div class="help"><button class="chip" type="button" id="how" aria-expanded="false" aria-controls="tip">如何使用？</button><button class="chip" type="button" id="keywords" aria-expanded="false" aria-controls="tip">keyword 是什麼？</button></div>
+<p class="note tip" id="tip" hidden></p>
+<p class="note" id="generationStatus" role="status"></p>
+</form>
+<div class="result" id="result" hidden>
+<label class="label" for="generated">我的英文週記</label>
+<textarea class="journal" id="generated" lang="en" maxlength="8000" spellcheck="true"></textarea>
+<div class="actions"><button class="ghost" type="button" data-copy="generated">複製週記</button><span class="count" id="generatedCount"></span></div>
+<p class="note" id="generatedStatus" role="status"></p>
+</div>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const idea = byId('idea');
+const draft = byId('draft');
+const generated = byId('generated');
+const songTitle = byId('songTitle');
+const artist = byId('artist');
+const storageKey = 'zoe-weekly-journal-song-v1';
+const featureNotes = [
+  {pattern:/\b(?:catchy|earworm)\b|洗腦|朗朗上口/, line:'The song is catchy, so it is easy to remember after it ends.', cue:'how easy it is to remember the tune'},
+  {pattern:/\b(?:beat|rhythm|drums?)\b|節奏|節拍|鼓聲/, line:'I like the beat because it gives the song a clear rhythm.', cue:'the beat and how it makes you want to move'},
+  {pattern:/\b(?:chorus|hook)\b|副歌/, line:'My favorite part is the chorus. It is the part I want to hear again.', cue:'what you notice when the chorus starts'},
+  {pattern:/\b(?:lyrics|words)\b|歌詞/, line:'I like paying attention to the words as I listen to this song.', cue:'how the words and the music sound together'},
+  {pattern:/\b(?:voice|vocals?|singing)\b|嗓音|聲音|唱腔/, line:'One thing I like about this song is the way it is sung.', cue:'the way the voice sounds'},
+  {pattern:/\b(?:melody|tune)\b|旋律/, line:'I like the melody. To me, it gives the song its own sound.', cue:'how the melody changes from one part to the next'},
+  {pattern:/\b(?:piano|guitar|bass)\b|鋼琴|吉他|貝斯/, line:'I like listening to the instruments and noticing how they sound with the rest of the music.', cue:'the sound of the instruments'},
+  {pattern:/\b(?:slow|fast|upbeat|soft|loud)\b|輕快|快歌|慢歌|柔和/, line:'The sound of the music is one of the things that makes this song stand out to me.', cue:'the speed and volume of the music'}
+];
+const moods = [
+  [/\b(?:relaxed|calm|peaceful)\b|放鬆|平靜/,'more relaxed'],
+  [/\b(?:happy|cheerful)\b|開心|快樂/,'happy'],
+  [/\b(?:excited|energetic|energized)\b|興奮|有活力/,'full of energy'],
+  [/\b(?:sad|lonely)\b|難過|感傷|孤單/,'a little sad'],
+  [/\b(?:hopeful|inspired|motivated)\b|有希望|振作|受到鼓舞/,'ready to try my best'],
+  [/\b(?:nostalgic|nostalgia)\b|懷念|懷舊/,'like thinking about the past'],
+  [/\b(?:moved|touched)\b|感動/,'moved']
+];
+const listeningTimes = [
+  [/\bafter school\b|放學後|下課後/,'after school'],
+  [/\bon the bus\b|公車上|搭公車/,'on the bus'],
+  [/\bbefore bed\b|睡前/,'before I go to bed'],
+  [/\b(?:when i study|while studying|studying)\b|讀書時|唸書時/,'when I study'],
+  [/\bon my way home\b|回家路上/,'on my way home'],
+  [/\b(?:workout|exercise|running)\b|運動時|跑步時/,'when I exercise']
+];
+function wordCount(value) {
+  return (value.match(/[\p{Script=Latin}\p{N}]+(?:['’&-][\p{Script=Latin}\p{N}]+)*/gu) || []).length;
+}
+function generateJournal(title, performer, notes) {
+  const input = notes.toLowerCase();
+  const features = featureNotes.filter(({pattern}) => pattern.test(input));
+  const feeling = moods.find(([pattern]) => pattern.test(input))?.[1];
+  const time = listeningTimes.find(([pattern]) => pattern.test(input))?.[1];
+  const opening = [
+    'This week, I want to share a song called “' + title + '”' + (performer ? ' by ' + performer : '') + '.',
+    'When we share a song, other people get to hear a little of what we enjoy.'
+  ];
+  const reaction = [
+    features[0]?.line || 'I think a song is worth sharing when it gives people something to talk about.',
+    feeling ? 'When I hear this song, I feel ' + feeling + '.' : 'I am curious about how my classmates will feel when they hear it.',
+    time ? 'I listen to it ' + time + '.' : ''
+  ].filter(Boolean);
+  const recommendation = [
+    'If you give this song a try, listen for ' + (features[0]?.cue || 'the part that gets your attention first') + '.',
+    'You might notice a different part from the one I notice. I would like to hear what you think of the song.'
+  ];
+  if (features.length > 1) reaction.push(features[1].line);
+  const expansion = [
+    'You could listen once for the music and again for anything you missed the first time.',
+    'After that, we could compare the parts we remember best.'
+  ];
+  const paragraphs = [opening, reaction, recommendation];
+  const assemble = () => paragraphs.map(part => part.join(' ')).join('\n\n');
+  for (const sentence of expansion) {
+    if (wordCount(assemble()) >= 100) break;
+    recommendation.push(sentence);
+  }
+  return assemble();
+}
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch {}
+idea.value = typeof saved.notes === 'string' ? saved.notes : '';
+songTitle.value = typeof saved.title === 'string' ? saved.title : '';
+artist.value = typeof saved.artist === 'string' ? saved.artist : '';
+draft.value = typeof saved.draft === 'string' ? saved.draft : '';
+generated.value = typeof saved.generated === 'string' ? saved.generated : '';
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify({notes:idea.value,title:songTitle.value,artist:artist.value,draft:draft.value,generated:generated.value})); } catch {}
+}
+function refresh(field) {
+  const words = wordCount(field.value);
+  const counter = byId(field.id + 'Count');
+  counter.textContent = words + ' 字 · 目標 100–150';
+  counter.classList.toggle('good', words >= 100 && words <= 150);
+  document.querySelector('[data-copy="' + field.id + '"]').disabled = !field.value.trim();
+}
+function choose(mode) {
+  document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  for (const panel of ['manual','guided']) byId(panel).hidden = panel !== mode;
+  byId(mode).querySelector('h2').focus();
+}
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => choose(button.dataset.mode)));
+const help = {
+  how:'想不到英文時，先打開上方的詞語提示。把符合自己經驗的兩個英文關鍵字打進同一格，再按「生成英文週記」。',
+  keywords:'關鍵字可以是一個英文單字或短語，例如 beat 是節拍，relaxed 是放鬆，after school 是放學後。歌名和歌手欄的字不計入兩個關鍵字。'
+};
+for (const id of Object.keys(help)) {
+  const button = byId(id);
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    Object.keys(help).forEach(key => byId(key).setAttribute('aria-expanded',String(open && key === id)));
+    byId('tip').hidden = !open;
+    byId('tip').textContent = open ? help[id] : '';
+  });
+}
+const status = byId('generationStatus');
+function showStatus(message, isError = false) {
+  status.textContent = message;
+  status.classList.toggle('error',isError);
+}
+function renderJournal(journal) {
+  if (!journal) return false;
+  generated.value = journal;
+  byId('result').hidden = false;
+  byId('generatedStatus').textContent = '';
+  showStatus('已生成 ' + wordCount(journal) + ' 個英文單字。讀一遍，把你想補充的細節加進去。');
+  refresh(generated);
+  save();
+  generated.focus();
+  return true;
+}
+const commonWords = new Set('the and with this that song music for from when who what not but you your and are was were have has from my me it is at on in to of i a an'.split(' '));
+function countKeywords(input) {
+  const phrases = /\b(?:after school|on the bus|before bed|when i study|on my way home)\b/g;
+  const text = input.toLowerCase().replace(phrases, phrase => phrase.replaceAll(' ', '-'));
+  const words = text.match(/[a-z]+(?:['’-][a-z]+)*/g) || [];
+  return new Set(words.filter(word => word.length > 1 && !commonWords.has(word))).size;
+}
+function updateKeywordProgress() {
+  const count = Math.min(2,countKeywords(idea.value.normalize('NFKC')));
+  byId('keywordCount').textContent = '英文關鍵字 ' + count + ' / 2';
+  byId('keywordCheckOne').classList.toggle('done',count >= 1);
+  byId('keywordCheckTwo').classList.toggle('done',count === 2);
+  return count;
+}
+function getJournalInput() {
+  const input = idea.value.normalize('NFKC').trim();
+  const count = updateKeywordProgress();
+  if (count >= 2) return input;
+  idea.setAttribute('aria-invalid','true');
+  showStatus(count === 1 ? '已經有一個了！再補一個不同的英文關鍵字。' : '先寫兩個不同的英文關鍵字，才能生成週記。',true);
+  idea.focus();
+  return '';
+}
+byId('generateForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const title = songTitle.value.trim();
+  const performer = artist.value.trim();
+  if (!/[\p{L}\p{N}]/u.test(title)) {
+    songTitle.setAttribute('aria-invalid','true');
+    showStatus('請先填入歌名。',true);
+    songTitle.focus();
+    return;
+  }
+  const input = getJournalInput();
+  if (!input) return;
+  const journal = generateJournal(title, performer, input);
+  const length = wordCount(journal);
+  if (length < 100 || length > 150) {
+    showStatus('歌名或歌手欄的文字較長。請只填正式歌名和歌手名稱，再試一次。',true);
+    songTitle.focus();
+    return;
+  }
+  renderJournal(journal);
+});
+for (const field of [idea,songTitle,artist]) {
+  field.addEventListener('input', () => {
+    field.removeAttribute('aria-invalid');
+    updateKeywordProgress();
+    showStatus('');
+    save();
+  });
+}
+updateKeywordProgress();
+document.querySelectorAll('[data-starter]').forEach(button => button.addEventListener('click', () => {
+  const starter = button.dataset.starter;
+  const separator = draft.value && !draft.value.endsWith('\n') ? '\n' : '';
+  if (draft.value.length + separator.length + starter.length > draft.maxLength) {
+    byId('draftStatus').textContent = '草稿已接近長度上限。';
+    return;
+  }
+  const start = draft.value.length + separator.length + starter.indexOf('____');
+  draft.value += separator + starter;
+  byId('draftStatus').textContent = '';
+  refresh(draft);
+  save();
+  draft.focus();
+  draft.setSelectionRange(start, start + 4);
+}));
+for (const field of [draft,generated]) {
+  refresh(field);
+  field.addEventListener('input', () => {
+    byId(field.id + 'Status').textContent = '';
+    refresh(field);
+    save();
+  });
+}
+byId('result').hidden = !generated.value.trim();
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+  const field = byId(button.dataset.copy);
+  const feedback = byId(field.id + 'Status');
+  try {
+    await navigator.clipboard.writeText(field.value.trim());
+    feedback.textContent = '已複製週記。';
+  } catch {
+    field.focus();
+    field.select();
+    feedback.textContent = '已選取週記，可以用裝置的複製功能。';
+  }
+}));
+</script></body></html>
